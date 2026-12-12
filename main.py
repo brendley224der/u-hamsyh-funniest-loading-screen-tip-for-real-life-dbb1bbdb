@@ -18,7 +18,21 @@ TIP = (
 )
 
 
+def check_tip(tip: str) -> None:
+    """Guard the brief's hard limits before anything is written.
+
+    One sentence, at most 25 words, and inside the 1-160 byte output
+    gate — if a future edit breaks any of these, fail loudly instead
+    of silently entering an ineligible line.
+    """
+    assert tip == tip.strip() and "\n" not in tip, "tip must be one line"
+    assert len(tip.split()) <= 25, "tip must be at most 25 words"
+    assert tip.endswith(".") and tip.count(".") == 1, "tip must be one sentence"
+    assert 1 <= len(tip.encode("utf-8")) <= 160, "tip must fit the byte gate"
+
+
 def main() -> None:
+    check_tip(TIP)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(TIP)
